@@ -1,0 +1,45 @@
+name: RewindSystem
+version: '${project.version}'
+main: dev.redcoder.rewindsystem.RewindSystemPlugin
+api-version: '1.21'
+softdepend: [WorldEdit, FastAsyncWorldEdit, FakePlayerPlugin, FakePlayer, ApexSMP]
+author: Redcoder125
+description: Record sessions (players, blocks, entities, time/weather) and rewind everything to any moment.
+
+commands:
+  startrecording:
+    description: Start recording a new session
+    usage: /<command> [name]
+    aliases: [startrec]
+  stoprecording:
+    description: Stop and save the current recording
+    usage: /<command>
+    aliases: [stoprec]
+  cut:
+    description: Mark the current moment as a highlighted cut
+    usage: /<command> [label]
+  rewind:
+    description: List moments of a session and rewind to one
+    usage: /<command> [list|sessions|go|time|confirm|delete|reload]
+
+permissions:
+  rewindsystem.record:
+    description: Use /startrecording and /stoprecording
+    default: op
+  rewindsystem.cut:
+    description: Use /cut
+    default: op
+  rewindsystem.rewind:
+    description: Use /rewind
+    default: op
+  rewindsystem.admin:
+    description: Delete sessions and reload the config
+    default: op
+  rewindsystem.*:
+    description: Everything
+    default: op
+    children:
+      rewindsystem.record: true
+      rewindsystem.cut: true
+      rewindsystem.rewind: true
+      rewindsystem.admin: true

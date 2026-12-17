@@ -1,0 +1,177 @@
+# ============================================================
+#  RewindSystem  -  config.yml
+#  Sessions are saved in:  plugins/RewindSystem/sessions/<name>/
+#  All chat texts are in messages.yml (MiniMessage format).
+# ============================================================
+
+general:
+  # How often recorded data is flushed to disk (seconds). Lower = safer on crash.
+  autosave-interval-seconds: 10
+
+worlds:
+  # ALL        -> every world is recorded
+  # WHITELIST  -> only the worlds in "list"
+  # BLACKLIST  -> every world except the ones in "list"
+  mode: ALL
+  list: []
+
+sessions:
+  # Used when you type /startrecording without a name.
+  default-name: recording
+  # What to do when a session with that name already exists:
+  #   INCREMENT -> name_2, name_3 ...   (a new save every time)
+  #   TIMESTAMP -> name_20261106-153000
+  #   REFUSE    -> error message
+  duplicate-handling: INCREMENT
+  max-name-length: 32
+  limits:
+    # Automatically stop the recording after this many minutes (0 = unlimited)
+    max-duration-minutes: 0
+    # Automatically stop after this many recorded block changes (0 = unlimited)
+    max-block-changes: 5000000
+
+recording:
+  players:
+    enabled: true
+    # Position/health/food/XP/selected-slot sample rate (20 ticks = 1 second)
+    interval-ticks: 2
+    inventory:
+      # Every slot (item, count, durability, enchants, armor, offhand) is saved this often,
+      # and on every /cut. Lower = more accurate rewinds, bigger files.
+      enabled: true
+      interval-ticks: 200
+    # Player names that are never recorded
+    ignored-players: []
+
+  blocks:
+    enabled: true
+    # Also watch blocks next to a changed block (torches, doors, plants, signs that pop off...)
+    track-neighbors: true
+    # Save chest/barrel/furnace/... contents with the block
+    track-containers: true
+    # Save sign text with the block
+    track-signs: true
+    events:
+      break: true
+      place: true
+      explosions: true
+      fluids: true            # water/lava flowing (can be heavy)
+      fire: true
+      growth-and-decay: true  # crops, trees, grass spread, leaves, ice/snow forming...
+      pistons: true
+      entity-changes: true    # endermen, falling sand, farmland trampling...
+      interactions: true      # levers, doors, buckets, flint & steel...
+      other: true             # dispensers, sponges, cauldrons
+    # Changes made by OTHER plugins (ApexSMP rituals, custom plugins using setType...),
+    # redstone and physics don't fire events, so they are caught differently:
+    external-changes:
+      # Exact recording of every WorldEdit / FAWE edit (needs WorldEdit installed)
+      worldedit-hook: true
+      # Compares chunk snapshots around players. Timing is only as exact as the interval
+      # and a chunk is re-checked every (chunks / chunks-per-run) scans.
+      scan:
+        enabled: true
+        interval-ticks: 20
+        radius-chunks: 3
+        chunks-per-run: 16
+        # Only blocks this far above/below each player are compared (0 = whole height)
+        vertical-range: 64
+
+  entities:
+    enabled: true
+    interval-ticks: 10
+    # Only record entities within this many blocks of a player (0 = all loaded entities)
+    radius: 64
+    # Dropped items. Needed so items dropped after a moment disappear again when you rewind.
+    track-items: true
+    # XP orbs (death XP, mob kills). Needed so orbs dropped after a moment vanish on rewind.
+    track-xp-orbs: true
+    # Entity types that are never recorded
+    ignored-types:
+      - ARROW
+      - SPECTRAL_ARROW
+      - SNOWBALL
+      - EGG
+      - ENDER_PEARL
+      - FIREBALL
+      - SMALL_FIREBALL
+      - WITHER_SKULL
+      - DRAGON_FIREBALL
+      - EXPERIENCE_ORB
+      - FALLING_BLOCK
+      - ITEM_FRAME
+      - GLOW_ITEM_FRAME
+      - PAINTING
+      - LEASH_KNOT
+      - AREA_EFFECT_CLOUD
+      - MARKER
+      - TEXT_DISPLAY
+      - ITEM_DISPLAY
+      - BLOCK_DISPLAY
+      - INTERACTION
+      - LIGHTNING_BOLT
+      - EVOKER_FANGS
+      - FISHING_BOBBER
+      - TNT
+
+  environment:
+    # World time and weather
+    enabled: true
+    interval-ticks: 20
+
+# Fake players / bots (FakePlayerPlugin and similar). Every online player is recorded; the
+# plugin treats a player as a bot when its name is listed below or it has no network address.
+# On a rewind: bots that did not exist at that moment are despawned, bots that were gone
+# (killed / despawned) are spawned again at their old position with their old inventory,
+# XP, effects and name, and their last action command (follow, mine, attack...) is re-run.
+# The commands are run by the console. ADJUST THEM to your fake player plugin's syntax!
+# Placeholders: {name} {world} {x} {y} {z}
+fake-players:
+  enabled: true
+  detect-no-address: true
+  names: []
+  command-labels: [fpp, fp, fakeplayer]
+  spawn-command: "fpp spawn 1 {world} {x} {y} {z} --name {name}"
+  despawn-command: "fpp despawn {name}"
+  # Ticks to wait after the spawn command before restoring the bot's state
+  settle-ticks: 40
+  replay-actions: true
+  action-subcommands: [move, mine, place, attack, follow, find, sleep, use, jump, sneak, look]
+  stop-subcommands: [stop]
+  remove-subcommands: [despawn, kick, kickall]
+
+cut:
+  # Tell every player when someone uses /cut
+  broadcast: true
+  title: true
+  # Sound key (empty = no sound)
+  sound: entity.experience_orb.pickup
+  # Take a full snapshot (players + inventories + entities) exactly at the cut
+  force-snapshot: true
+
+rewind:
+  # Ask for /rewind confirm (or a click) before touching the world
+  confirm: true
+  confirm-timeout-seconds: 30
+  # Block restores per tick. Lower = less lag, slower rewind.
+  blocks-per-tick: 3000
+  # Load chunks that are needed for the rewind (false = skip unloaded chunks)
+  load-chunks: true
+  # Rewinding while recording first stops + saves the recording. false = refuse instead.
+  stop-recording-before-rewind: true
+  restore:
+    # Players who are offline during a rewind get their rewound state when they join again
+    offline-players: true
+    blocks: true
+    time-and-weather: true
+    entities: true
+    players:
+      location: true
+      health: true
+      food: true
+      inventory: true
+      xp: true            # level + progress bar
+      effects: true       # potion effects (remaining time is adjusted)
+      sneak-sprint: true  # sneaking / sprinting state
+      held-slot: true     # selected hotbar slot
+      game-mode: false
